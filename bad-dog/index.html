@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bad Dog</title>
+<meta name="claude:search" content="Bad Dog, a third-person open-world driving game in the browser. You play Rufus, a small curly black Yorkie-poo who steals cars, robs a butcher and dodges the police on a neon beach strip at sunset. An animal crime-caper parody with keyboard and touch controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Shrikhand&display=swap">
+<style>
+:root{--pink:#ff3d81;--gold:#ffc247;--cream:#fff3df;--ink:#1b1022;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1530;color:var(--cream);font:700 16px/1.35 Outfit,"Avenir Next",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 5px #0009;opacity:0;transition:opacity .5s}#hud.on{opacity:1}
+#tr{position:absolute;top:18px;right:20px;text-align:right}
+#paws{display:flex;gap:5px;justify-content:flex-end}#paws svg{width:32px;height:32px;fill:#fff3;filter:drop-shadow(0 2px 2px #0008)}#paws svg.on{fill:var(--gold)}#paws.lose svg.on{animation:bl .5s steps(2) infinite}
+@keyframes bl{50%{fill:#fff4}}
+#cash{font-size:30px;font-weight:800;color:#b7f5a4;font-variant-numeric:tabular-nums}
+#bl{position:absolute;left:18px;bottom:18px}#map{width:200px;height:140px;border-radius:12px;border:3px solid #1b1022cc;display:block}
+#sp{position:absolute;right:22px;bottom:18px;font-size:46px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#sp small{font-size:16px;margin-left:5px}
+#obj{position:absolute;left:50%;top:18px;transform:translateX(-50%);max-width:min(620px,62vw);text-align:center;font-size:20px;text-wrap:balance}#obj b{color:var(--gold)}
+#say{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:min(640px,80vw);text-align:center;font-size:18px;font-weight:500;background:#1b1022b8;border-radius:10px;padding:7px 14px;display:none}
+#tip{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:var(--cream);color:var(--ink);text-shadow:none;border-radius:10px;padding:7px 14px;display:none;white-space:nowrap}
+#radio{position:absolute;top:62px;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .4s;white-space:nowrap}
+#big{position:absolute;left:0;right:0;top:32%;text-align:center;font:clamp(44px,9vw,110px)/1 Shrikhand,Georgia,serif;color:var(--gold);opacity:0;transition:opacity .35s;text-shadow:0 5px 0 #7c1747,0 12px 30px #000a}#big small{display:block;font:700 22px/1.4 Outfit,sans-serif;color:var(--cream);text-shadow:0 2px 6px #000}
+#feed{position:absolute;left:18px;top:18px;width:250px;background:#fff;color:#1b1022;text-shadow:none;border-radius:14px;padding:10px 13px;transform:translateX(-300px);transition:transform .4s cubic-bezier(.2,.9,.3,1);font-weight:500;font-size:15px}#feed.on{transform:none}#feed b{display:block;color:#c01657;font-size:14px}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:14px;padding:clamp(20px,5vw,64px);background:linear-gradient(75deg,#2a0d2ee0 8%,#2a0d2e70 42%,#2a0d2e00 65%)}
+#title h1{margin:0;font:400 clamp(76px,16vw,210px)/.8 Shrikhand,Georgia,serif;color:var(--gold);text-shadow:0 6px 0 #c01657,0 12px 0 #6d1040,0 26px 50px #0009;transform:rotate(-4deg);transform-origin:0 100%}
+#title p{margin:0;max-width:460px;font-weight:500;font-size:18px;text-shadow:0 1px 6px #000}
+button{font:800 20px Outfit,system-ui,sans-serif;border:0;border-radius:14px;cursor:pointer;color:var(--cream)}button:focus-visible{outline:3px solid #fff}
+#go{background:var(--pink);padding:15px 34px;min-height:54px}#go:disabled{background:#6b3a58;cursor:default}#go:hover:enabled{background:#ff5c97}
+#keys{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;font-weight:500;max-width:620px;text-shadow:0 1px 5px #000}#keys b{color:var(--gold)}
+#fade{position:fixed;inset:0;background:#120916;opacity:0;pointer-events:none;transition:opacity .5s}
+#touch{position:fixed;inset:0;display:none;pointer-events:none}.touch #touch.on{display:block}
+#touch button{pointer-events:auto;position:absolute;width:66px;height:66px;border-radius:50%;background:#1b1022a8;border:2px solid #fff6;font-size:14px;padding:0}#touch button:active{background:var(--pink)}
+#stick{position:absolute;width:116px;height:116px;border-radius:50%;border:2px solid #fff5;background:#1b102255;left:26px;bottom:26px}#nub{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#fff3dfcc}
+.touch #bl{bottom:auto;top:14px;left:14px}.touch #map{width:120px;height:84px}.touch #sp{right:auto;left:50%;bottom:10px;font-size:26px;transform:translateX(-50%)}.touch #feed{top:106px;left:14px;width:200px}.touch #obj{top:16px;font-size:15px;max-width:44vw}.touch #say{bottom:54px;max-width:44vw;font-size:14px}.touch #keys{display:none}.touch #paws svg{width:24px;height:24px}.touch #cash{font-size:22px}
+@media(orientation:portrait){.touch #obj{top:118px;max-width:86vw;width:86vw}.touch #say{bottom:240px;max-width:88vw;width:max-content}.touch #feed{top:190px}.touch #radio{top:92px}.touch #sp{bottom:170px}}
+@media(prefers-reduced-motion:reduce){#paws.lose svg.on{animation:none}}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="tr"><div id="paws"></div><div id="cash">$0</div></div>
+  <div id="bl"><canvas id="map" width="400" height="280"></canvas></div>
+  <div id="feed"><b></b><span></span></div><div id="radio"></div><div id="big"></div><div id="tip"></div><div id="say"></div><div id="obj"></div><div id="sp"></div>
+</div>
+<div id="touch"><div id="stick"><div id="nub"></div></div>
+  <button data-k="use" style="right:20px;bottom:104px">Car</button><button data-k="hand" style="right:20px;bottom:24px">Jump</button><button data-k="bark" style="right:98px;bottom:24px">Bark</button><button data-k="run" style="right:98px;bottom:104px">Run</button><button data-k="radio" style="right:20px;bottom:184px;width:52px;height:52px">Radio</button></div>
+<div id="title"><h1>Bad<br>Dog</h1><p>Rufus is thirteen pounds of curls, charm and grand larceny. Tonight he wants sausages.</p><button id="go" disabled>Loading</button>
+  <div id="keys"><span><b>WASD</b> move or drive</span><span><b>Mouse</b> look</span><span><b>E</b> steal or leave car</span><span><b>Space</b> jump, handbrake</span><span><b>Shift</b> run</span><span><b>F</b> bark, horn</span><span><b>R</b> radio</span><span><b>M</b> mute</span></div></div>
+<div id="fade"></div>
+<script type="module" src="/src/main.js"></script>
+</body></html>
