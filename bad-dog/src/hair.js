@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { furUniforms } from './fur.js';
+// Hairs are never drawn thinner than about a pixel (uViewH = drawing height in pixels);
+// thinner ones fall between pixels, vanish head-on and sparkle everywhere else.
 // Strand hair: each hair is a thin tapered ribbon that always turns to face the camera,
 // skinned to the bone under its root and lit along its length the way hair really shines.
 export function hairMaterial(uniforms) {
@@ -8,17 +10,17 @@ export function hairMaterial(uniforms) {
     Object.assign(s.uniforms, furUniforms, uniforms);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
-        attribute vec3 aTan; attribute vec2 aSide; uniform vec3 uWind; uniform float uTime; varying vec3 vT; varying float vA; varying float vS;`)
+        attribute vec3 aTan; attribute vec2 aSide; uniform vec3 uWind; uniform float uTime, uViewH; varying vec3 vT; varying float vA; varying float vS;`)
       .replace('#include <begin_vertex>', `vA = aSide.y; vS = sign(aSide.x);
         vec3 transformed = position + uWind * aSide.y * aSide.y * .11 * (.7 + .3 * sin(uTime * 15. + position.x * 23. + position.z * 17.));`)
       .replace('#include <project_vertex>', `#include <project_vertex>
         #ifdef USE_SKINNING
-          vec3 tb = (bindMatrixInverse * skinMatrix * bindMatrix * vec4(aTan, 0.)).xyz;
+          vec3 tb = (skinMatrix * vec4(aTan, 0.)).xyz; // three has already folded the bind matrices into skinMatrix here
         #else
           vec3 tb = aTan;
         #endif
         vec3 tv = (modelViewMatrix * vec4(tb, 0.)).xyz; float sc = length(tv); tv /= sc; vT = tv;
-        float w = max(abs(aSide.x) * sc, -mvPosition.z * .00042 * (1. - .6 * aSide.y));
+        float w = max(abs(aSide.x) * sc, -mvPosition.z / (projectionMatrix[1][1] * uViewH) * .8 * (1. - .55 * aSide.y * aSide.y));
         mvPosition.xyz += normalize(cross(tv, normalize(mvPosition.xyz))) * sign(aSide.x) * w;
         gl_Position = projectionMatrix * mvPosition;`);
     s.fragmentShader = s.fragmentShader

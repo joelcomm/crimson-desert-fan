@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 // Shell fur: the skin is repeated N times, each copy pushed further out, and every
 // copy only keeps the pixels that fall inside a strand. Stacked up they read as hair.
-export const furUniforms = { uTime: { value: 0 }, uWind: { value: new THREE.Vector3() } };
+export const furUniforms = { uTime: { value: 0 }, uViewH: { value: 900 }, uWind: { value: new THREE.Vector3() } };
 
 export function makeShells(geo, shells) {
   const n = geo.attributes.position.count, out = new THREE.BufferGeometry();

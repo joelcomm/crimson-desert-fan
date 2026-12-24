@@ -5,7 +5,7 @@ const W = 0.93, AX = 1.36, WR = 0.345;
 const trimMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.45 });
 const chromeMat = new THREE.MeshStandardMaterial({ color: 0xdfe3ea, roughness: 0.12, metalness: 1 });
 const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x0c0d14, roughness: 0.04, metalness: 0.6, transparent: true, opacity: 0.86, envMapIntensity: 1.8 });
-const clearMat = new THREE.MeshPhysicalMaterial({ color: 0x9fc3cc, roughness: 0.03, metalness: 0.2, transparent: true, opacity: 0.28, side: 2, envMapIntensity: 2 });
+const clearMat = new THREE.MeshPhysicalMaterial({ color: 0x9fc3cc, roughness: 0.03, metalness: 0.2, transparent: true, opacity: 0.1, side: 2, depthWrite: false, envMapIntensity: 1 });
 const lampMat = new THREE.MeshBasicMaterial({ vertexColors: true });
 const paints = new Map();
 const paint = (c) => { if (!paints.has(c)) paints.set(c, new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.32, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.25 })); return paints.get(c); };

@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { furUniforms } from './fur.js';
 import { buildRufus } from './rufus.js';
 import url from '../assets/shiba.glb?url';
 const q = new URLSearchParams(location.search), num = (k, d) => +(q.get(k) ?? d);
@@ -16,6 +17,6 @@ new GLTFLoader().load(url, (g) => {
   R.root.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(R.mesh, true); window.box = b;
   const h = b.max.y - b.min.y; R.root.scale.multiplyScalar(1 / h); R.root.position.y = -b.min.y / h;
   const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.01, 50), a = num('a', 0) * Math.PI / 180, d = num('dist', 3), y = num('y', 0.5);
-  cam.layers.enable(1); cam.position.set(Math.sin(a) * d, y + 0.15, Math.cos(a) * d); cam.lookAt(0, y, num('z', 0)); r.render(sc, cam);
-  window.info = { verts: r.info.render.points, tris: r.info.render.triangles, box: [b.min.toArray(), b.max.toArray()] }; window.ready = 1;
+  cam.layers.enable(1); furUniforms.uViewH.value = innerHeight; cam.position.set(Math.sin(a) * d, y + num('up', 0.1), num('z', 0) + Math.cos(a) * d); cam.lookAt(0, y, num('z', 0)); r.render(sc, cam);
+  window.info = { verts: r.info.render.points, tris: r.info.render.triangles, box: [b.min.toArray(), b.max.toArray()] }; window.dbg =  { r, sc, cam }; window.ready = 1;
 });

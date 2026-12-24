@@ -7,6 +7,8 @@
 - Physics is a fixed 120 Hz step in `src/main.js`; never tie it to frame rate.
 - Two quality levels in `Q` (`src/main.js`). Check both when changing visuals.
 - `window.__game` exposes state and `tick(n)` for automated tests.
+- Hair must be checked from the pure side view (`/rufus.html?a=90&dist=3.1&z=.15`) and at game distance, not only close up: hairs under a pixel wide disappear.
+- Rufus proportions: big round head, short legs, short neck. Long legs make him read as a poodle.
 - Animals come from rigged models or a sculpt, never from stacked primitives.
 
 ## Ideas not built yet

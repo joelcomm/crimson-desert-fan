@@ -18,7 +18,7 @@ import * as A from './audio.js';
 
 const low = new URLSearchParams(location.search).get('q') ? new URLSearchParams(location.search).get('q') === 'low' : input.touch;
 const Q = low ? { dpr: 1.4, reflect: 0, lights: 2, cell: 0.034, shells: 3, hairs: 17000, dense: 1.7, pedShells: 3, peds: 12, traffic: 8, parked: 12, shadow: 1024, post: false }
-  : { dpr: 1.75, reflect: 0.5, lights: 6, cell: 0.026, shells: 5, hairs: 54000, dense: 1, pedShells: 7, peds: 26, traffic: 15, parked: 24, shadow: 2048, post: true };
+  : { dpr: 1.75, reflect: 0.5, lights: 6, cell: 0.026, shells: 5, hairs: 62000, dense: 1, pedShells: 7, peds: 26, traffic: 15, parked: 24, shadow: 2048, post: true };
 const canvas = document.getElementById('c'), renderer = new THREE.WebGLRenderer({ canvas, antialias: !Q.post, powerPreference: 'high-performance' });
 let dpr = Math.min(devicePixelRatio, Q.dpr);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -31,7 +31,7 @@ if (Q.post) {
   composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 v; void main(){ vec3 c=texture2D(tDiffuse,v).rgb; float l=dot(c,vec3(.3,.59,.11)); c=mix(c,c*vec3(.94,.97,1.12),(1.-l)*.5); c=mix(vec3(l),c,1.1); vec2 d=v-.5; c*=1.-dot(d,d)*.55; gl_FragColor=vec4(c,1.); }' }));
 }
-function resize() { renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); composer?.setPixelRatio(dpr); composer?.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+function resize() { renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); composer?.setPixelRatio(dpr); composer?.setSize(innerWidth, innerHeight); furUniforms.uViewH.value = innerHeight * dpr; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 const go = document.getElementById('go'), rand = (a, b) => a + Math.random() * (b - a), choose = (a) => a[(Math.random() * a.length) | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -45,7 +45,7 @@ const G = { wanted: 0, heat: 0, evade: 0, bust: 0, mission: 0, hold: 0, goal: nu
 // ---------- spawning
 function addCar(kind, color, x, z, h, mode) { const c = makeCar(kind, color); Object.assign(c, { x, z, h, mode, y: groundY(x, z) }); scene.add(c.g); cars.push(c); return c; }
 function removeCar(c) { scene.remove(c.g); cars.splice(cars.indexOf(c), 1); if (c.driver) c.driver.g.removeFromParent(); }
-const SEAT = { convertible: [0.42, 0.44, -0.34], coupe: [0.3, 0.74, -0.5], suv: [0.3, 1.0, -0.6], police: [0.3, 0.74, -0.5] };
+const SEAT = { convertible: [0.42, 0.6, -0.4], coupe: [0.3, 0.74, -0.5], suv: [0.3, 1.0, -0.6], police: [0.3, 0.74, -0.5] };
 function seatDriver(c) { if (c.kind !== 'convertible') return; const a = makeAnimal(lib, choose(['husky', 'pug', 'cat', 'fox', 'shiba']), 0.95); a.g.position.set(...SEAT.convertible); c.tilt.add(a.g); c.driver = a; }
 function populate() {
   const red = addCar('convertible', 0xc3122f, SPOTS.redCar.x, SPOTS.redCar.z, Math.PI, 'parked'); red.star = true;
